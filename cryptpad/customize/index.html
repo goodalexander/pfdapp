@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Post Fiat Task Node</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: radial-gradient(circle at 30% 30%, #131313 0%, #000 80%);
+            min-height: 100vh;
+            color: #fff;
+            overflow-x: hidden;
+        }
+
+        /* Navigation */
+        .navbar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 40px;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(18px);
+            z-index: 1000;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .nav-brand {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.2rem;
+            font-weight: 700;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            background: linear-gradient(90deg, #fff, #aaa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 20px;
+        }
+
+        .nav-link {
+            color: #aaa;
+            text-decoration: none;
+            font-size: 0.9rem;
+            padding: 10px 20px;
+            border-radius: 8px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .nav-link:hover {
+            color: #fff;
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .nav-link.primary {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #fff;
+        }
+
+        .nav-link.primary:hover {
+            background: rgba(255, 255, 255, 0.2);
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.1);
+        }
+
+        /* Hero Section */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 120px 40px 80px;
+            position: relative;
+        }
+
+        /* Spinning X Logo */
+        .logo-container {
+            position: relative;
+            width: 200px;
+            height: 200px;
+            margin-bottom: 40px;
+        }
+
+        .hex-grid {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            grid-template-rows: repeat(3, 1fr);
+            gap: 4px;
+            animation: rotate 20s linear infinite;
+        }
+
+        .hex-cell {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 4px;
+            transition: all 0.3s;
+        }
+
+        .logo-container:hover .hex-cell {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(255, 255, 255, 0.15);
+        }
+
+        .x-symbol {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-family: 'Orbitron', sans-serif;
+            font-size: 80px;
+            font-weight: 900;
+            color: #fff;
+            text-shadow: 0 0 40px rgba(255, 255, 255, 0.9), 0 0 80px rgba(255, 255, 255, 0.5);
+            z-index: 10;
+        }
+
+        .x-bar {
+            position: absolute;
+            bottom: 25%;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 60px;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, #fff, transparent);
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.8);
+        }
+
+        @keyframes rotate {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        /* Title */
+        .title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 3rem;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            text-align: center;
+            margin-bottom: 20px;
+            background: linear-gradient(90deg, #fff, #aaa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            color: #888;
+            text-align: center;
+            max-width: 600px;
+            line-height: 1.8;
+            margin-bottom: 50px;
+        }
+
+        /* AI Hive Mind Visualization */
+        .hive-container {
+            position: relative;
+            width: 100%;
+            max-width: 800px;
+            height: 300px;
+            margin-bottom: 50px;
+        }
+
+        .hive-canvas {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+        }
+
+        .node {
+            position: absolute;
+            width: 12px;
+            height: 12px;
+            background: radial-gradient(circle, #fff 0%, rgba(255,255,255,0.3) 70%, transparent 100%);
+            border-radius: 50%;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        .node::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 40px;
+            height: 40px;
+            transform: translate(-50%, -50%);
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            border-radius: 50%;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.4; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.2); }
+        }
+
+        .connection {
+            position: absolute;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transform-origin: left center;
+            animation: connectionPulse 3s ease-in-out infinite;
+        }
+
+        @keyframes connectionPulse {
+            0%, 100% { opacity: 0.2; }
+            50% { opacity: 0.6; }
+        }
+
+        /* App Grid */
+        .apps-section {
+            width: 100%;
+            max-width: 900px;
+            margin-bottom: 40px;
+        }
+
+        .apps-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.9rem;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: #666;
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .apps-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 15px;
+        }
+
+        .app-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 25px 15px;
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 12px;
+            text-decoration: none;
+            color: #aaa;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .app-card:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(255, 255, 255, 0.2);
+            color: #fff;
+            transform: translateY(-4px);
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.3);
+        }
+
+        .app-icon {
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .app-name {
+            font-size: 0.85rem;
+            text-align: center;
+        }
+
+        /* Drive Button */
+        .drive-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            padding: 18px 40px;
+            background: linear-gradient(135deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0.05) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            color: #fff;
+            text-decoration: none;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1rem;
+            letter-spacing: 0.1em;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .drive-btn:hover {
+            background: linear-gradient(135deg, rgba(255,255,255,0.15) 0%, rgba(255,255,255,0.1) 100%);
+            box-shadow: 0 0 40px rgba(255, 255, 255, 0.15);
+            transform: translateY(-2px);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .navbar {
+                padding: 15px 20px;
+            }
+            .nav-brand {
+                font-size: 1rem;
+            }
+            .title {
+                font-size: 2rem;
+            }
+            .logo-container {
+                width: 150px;
+                height: 150px;
+            }
+            .x-symbol {
+                font-size: 60px;
+            }
+            .hive-container {
+                height: 200px;
+            }
+        }
+
+        /* Popup container for extensions */
+        .popup-container {
+            position: fixed;
+            top: 80px;
+            right: 20px;
+            z-index: 999;
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-brand">Post Fiat</div>
+        <div class="nav-links">
+            <a href="/drive/" class="nav-link">Drive</a>
+            <a href="/pftl-login.html" class="nav-link primary">Log In</a>
+        </div>
+    </nav>
+
+    <!-- Popup container for CryptPad extensions -->
+    <div class="popup-container" id="popup-container"></div>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <!-- Spinning X Logo -->
+        <div class="logo-container">
+            <div class="hex-grid">
+                <div class="hex-cell"></div>
+                <div class="hex-cell"></div>
+                <div class="hex-cell"></div>
+                <div class="hex-cell"></div>
+                <div class="hex-cell"></div>
+                <div class="hex-cell"></div>
+                <div class="hex-cell"></div>
+                <div class="hex-cell"></div>
+                <div class="hex-cell"></div>
+            </div>
+            <span class="x-symbol">X</span>
+            <div class="x-bar"></div>
+        </div>
+
+        <h1 class="title">Task Node</h1>
+        <p class="subtitle">
+            Encrypted collaboration powered by the Post Fiat network.
+            Your documents, secured by cryptography and decentralized consensus.
+        </p>
+
+        <!-- AI Hive Mind Visualization -->
+        <div class="hive-container">
+            <div class="hive-canvas" id="hive-canvas"></div>
+        </div>
+
+        <!-- Apps Grid -->
+        <div class="apps-section">
+            <div class="apps-title">Create New</div>
+            <div class="apps-grid">
+                <a href="/sheet/" class="app-card">
+                    <span class="app-icon">📊</span>
+                    <span class="app-name">Spreadsheet</span>
+                </a>
+                <a href="/doc/" class="app-card">
+                    <span class="app-icon">📄</span>
+                    <span class="app-name">Document</span>
+                </a>
+                <a href="/code/" class="app-card">
+                    <span class="app-icon">💻</span>
+                    <span class="app-name">Code</span>
+                </a>
+                <a href="/pad/" class="app-card">
+                    <span class="app-icon">📝</span>
+                    <span class="app-name">Rich Text</span>
+                </a>
+                <a href="/kanban/" class="app-card">
+                    <span class="app-icon">📋</span>
+                    <span class="app-name">Kanban</span>
+                </a>
+                <a href="/form/" class="app-card">
+                    <span class="app-icon">📮</span>
+                    <span class="app-name">Form</span>
+                </a>
+                <a href="/slide/" class="app-card">
+                    <span class="app-icon">🎬</span>
+                    <span class="app-name">Slides</span>
+                </a>
+                <a href="/diagram/" class="app-card">
+                    <span class="app-icon">🔀</span>
+                    <span class="app-name">Diagram</span>
+                </a>
+            </div>
+        </div>
+
+        <a href="/drive/" class="drive-btn">
+            <span>⬡</span>
+            Open Drive
+        </a>
+    </section>
+
+    <script>
+        // Generate AI Hive Mind nodes and connections
+        (function() {
+            const canvas = document.getElementById('hive-canvas');
+            const nodeCount = 15;
+            const nodes = [];
+
+            // Create nodes
+            for (let i = 0; i < nodeCount; i++) {
+                const node = document.createElement('div');
+                node.className = 'node';
+                const x = 10 + Math.random() * 80;
+                const y = 10 + Math.random() * 80;
+                node.style.left = x + '%';
+                node.style.top = y + '%';
+                node.style.animationDelay = (Math.random() * 2) + 's';
+                canvas.appendChild(node);
+                nodes.push({ el: node, x, y });
+            }
+
+            // Create connections between nearby nodes
+            for (let i = 0; i < nodes.length; i++) {
+                for (let j = i + 1; j < nodes.length; j++) {
+                    const dx = nodes[j].x - nodes[i].x;
+                    const dy = nodes[j].y - nodes[i].y;
+                    const dist = Math.sqrt(dx * dx + dy * dy);
+
+                    if (dist < 35) {
+                        const connection = document.createElement('div');
+                        connection.className = 'connection';
+                        connection.style.left = nodes[i].x + '%';
+                        connection.style.top = nodes[i].y + '%';
+                        connection.style.width = dist + '%';
+                        connection.style.transform = `rotate(${Math.atan2(dy, dx)}rad)`;
+                        connection.style.animationDelay = (Math.random() * 3) + 's';
+                        canvas.appendChild(connection);
+                    }
+                }
+            }
+        })();
+
+        // Check if logged in and update nav
+        (function() {
+            const username = localStorage.getItem('User_name');
+            if (username) {
+                const navLinks = document.querySelector('.nav-links');
+                navLinks.innerHTML = `
+                    <a href="/drive/" class="nav-link primary">${username}'s Drive</a>
+                `;
+            }
+        })();
+    </script>
+</body>
+</html>

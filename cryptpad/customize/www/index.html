@@ -1,0 +1,981 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Post Fiat Task Node</title>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: radial-gradient(circle at 30% 30%, #131313 0%, #000 80%);
+            min-height: 100vh;
+            color: #fff;
+            overflow-x: hidden;
+        }
+
+        /* Navigation */
+        .navbar {
+            position: fixed;
+            top: 0; left: 0; right: 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 40px;
+            background: rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(18px);
+            z-index: 1000;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .nav-brand {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.2rem;
+            font-weight: 700;
+            letter-spacing: 0.16em;
+            text-transform: uppercase;
+            background: linear-gradient(90deg, #fff, #aaa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .nav-links { display: flex; gap: 15px; align-items: center; }
+
+        .nav-link, .login-btn {
+            color: #aaa;
+            text-decoration: none;
+            font-size: 0.9rem;
+            padding: 10px 20px;
+            border-radius: 8px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            font-family: inherit;
+        }
+
+        .nav-link:hover, .login-btn:hover {
+            color: #fff;
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .login-btn {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: #fff;
+        }
+
+        .login-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            box-shadow: 0 0 20px rgba(255, 255, 255, 0.1);
+        }
+
+        .login-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .login-btn.success { background: rgba(40, 167, 69, 0.3); border-color: #28a745; }
+        .login-btn.error { background: rgba(220, 53, 69, 0.3); border-color: #dc3545; }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: #fff;
+            font-size: 0.9rem;
+        }
+
+        .user-info .avatar {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+        }
+
+        /* Hero Section */
+        .hero {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 120px 40px 80px;
+        }
+
+        /* Logo Container */
+        .logo-container {
+            position: relative;
+            width: 220px;
+            height: 220px;
+            margin-bottom: 30px;
+            cursor: pointer;
+        }
+
+        /* Spoke Field - Radiating Lines */
+        .spoke-field {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            animation: spinField 24s linear infinite;
+        }
+
+        .spoke {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            width: 2px;
+            transform-origin: center bottom;
+            background: linear-gradient(to top, rgba(255,255,255,0.4) 0%, rgba(255,255,255,0) 100%);
+            border-radius: 1px;
+        }
+
+        @keyframes spinField {
+            from { transform: rotate(0deg); }
+            to { transform: rotate(360deg); }
+        }
+
+        @keyframes spokePulse {
+            0%, 100% { opacity: 0.2; transform: translateX(-50%) scaleY(0.7); }
+            50% { opacity: 0.8; transform: translateX(-50%) scaleY(1.3); }
+        }
+
+        /* Concentric Circles */
+        .orbit-rings {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+        }
+
+        .orbit-ring {
+            position: absolute;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 50%;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .orbit-ring:nth-child(1) { width: 60%; height: 60%; }
+        .orbit-ring:nth-child(2) { width: 80%; height: 80%; }
+        .orbit-ring:nth-child(3) { width: 100%; height: 100%; }
+        .orbit-ring:nth-child(4) { width: 120%; height: 120%; }
+
+        /* X Logo SVG */
+        .x-logo-svg {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 80px;
+            height: 80px;
+            z-index: 10;
+            filter: drop-shadow(0 0 20px rgba(255, 255, 255, 0.8)) drop-shadow(0 0 40px rgba(255, 255, 255, 0.4));
+            animation: pulseGlow 4s ease-in-out infinite;
+        }
+
+        @keyframes pulseGlow {
+            0%, 100% {
+                transform: translate(-50%, -50%) scale(1);
+                filter: drop-shadow(0 0 20px rgba(255, 255, 255, 0.6)) drop-shadow(0 0 40px rgba(255, 255, 255, 0.3));
+            }
+            50% {
+                transform: translate(-50%, -50%) scale(1.05);
+                filter: drop-shadow(0 0 30px rgba(255, 255, 255, 0.9)) drop-shadow(0 0 60px rgba(255, 255, 255, 0.5));
+            }
+        }
+
+        .logo-container:hover .x-logo-svg {
+            filter: drop-shadow(0 0 30px rgba(255, 255, 255, 1)) drop-shadow(0 0 60px rgba(255, 255, 255, 0.7));
+        }
+
+        .logo-container:hover .spoke-field {
+            animation-duration: 12s;
+        }
+
+        .logo-container:hover .orbit-ring {
+            border-color: rgba(255, 255, 255, 0.15);
+        }
+
+        .title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2.5rem;
+            font-weight: 700;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            text-align: center;
+            margin-bottom: 15px;
+            background: linear-gradient(90deg, #fff, #aaa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            color: #888;
+            text-align: center;
+            max-width: 500px;
+            line-height: 1.7;
+            margin-bottom: 40px;
+        }
+
+        /* AI Hive Mind */
+        .hive-container {
+            position: relative;
+            width: 100%;
+            max-width: 700px;
+            height: 200px;
+            margin-bottom: 40px;
+        }
+
+        .hive-canvas { position: absolute; width: 100%; height: 100%; }
+
+        .node {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background: radial-gradient(circle, #fff 0%, rgba(255,255,255,0.3) 70%, transparent 100%);
+            border-radius: 50%;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 0.4; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.2); }
+        }
+
+        .connection {
+            position: absolute;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transform-origin: left center;
+            animation: connectionPulse 3s ease-in-out infinite;
+        }
+
+        @keyframes connectionPulse {
+            0%, 100% { opacity: 0.2; }
+            50% { opacity: 0.5; }
+        }
+
+        /* Apps Grid */
+        .apps-section {
+            width: 100%;
+            max-width: 800px;
+            margin-bottom: 30px;
+        }
+
+        .apps-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.8rem;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: #555;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .apps-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(100px, 1fr));
+            gap: 12px;
+        }
+
+        .app-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 20px 12px;
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 10px;
+            text-decoration: none;
+            color: #777;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .app-card:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(255, 255, 255, 0.2);
+            color: #fff;
+            transform: translateY(-3px);
+        }
+
+        .app-icon { font-size: 24px; margin-bottom: 8px; }
+        .app-name { font-size: 0.75rem; text-align: center; }
+
+        /* Drive Button */
+        .drive-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 14px 32px;
+            background: linear-gradient(135deg, rgba(255,255,255,0.08) 0%, rgba(255,255,255,0.03) 100%);
+            border: 1px solid rgba(255, 255, 255, 0.15);
+            border-radius: 10px;
+            color: #fff;
+            text-decoration: none;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.9rem;
+            letter-spacing: 0.1em;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .drive-btn:hover {
+            background: linear-gradient(135deg, rgba(255,255,255,0.12) 0%, rgba(255,255,255,0.06) 100%);
+            box-shadow: 0 0 30px rgba(255, 255, 255, 0.1);
+            transform: translateY(-2px);
+        }
+
+        /* Status Log */
+        #status-log {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            right: 20px;
+            max-width: 500px;
+            max-height: 150px;
+            background: rgba(0, 0, 0, 0.9);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            padding: 12px;
+            font-family: monospace;
+            font-size: 11px;
+            overflow-y: auto;
+            display: none;
+            z-index: 1001;
+        }
+
+        .log-entry { margin: 3px 0; }
+        .log-info { color: #888; }
+        .log-success { color: #28a745; }
+        .log-error { color: #dc3545; }
+
+        /* Wallet Panel */
+        .wallet-panel {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 320px;
+            background: rgba(10, 10, 15, 0.95);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 16px;
+            padding: 20px;
+            z-index: 1002;
+            display: none;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+        }
+
+        .wallet-panel.open { display: block; }
+
+        .wallet-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .wallet-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 0.9rem;
+            letter-spacing: 0.1em;
+            color: #fff;
+        }
+
+        .wallet-close {
+            background: none;
+            border: none;
+            color: #666;
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 0;
+            line-height: 1;
+            transition: color 0.2s;
+        }
+
+        .wallet-close:hover { color: #fff; }
+
+        .wallet-section {
+            margin-bottom: 18px;
+        }
+
+        .wallet-label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.15em;
+            color: #555;
+            margin-bottom: 8px;
+        }
+
+        .wallet-address {
+            font-family: monospace;
+            font-size: 0.75rem;
+            color: #aaa;
+            word-break: break-all;
+            background: rgba(255, 255, 255, 0.03);
+            padding: 10px 12px;
+            border-radius: 8px;
+            border: 1px solid rgba(255, 255, 255, 0.06);
+        }
+
+        .wallet-balance {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.8rem;
+            color: #fff;
+            display: flex;
+            align-items: baseline;
+            gap: 8px;
+        }
+
+        .wallet-balance-unit {
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        .wallet-tx-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .wallet-tx-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            font-size: 0.75rem;
+        }
+
+        .wallet-tx-item:last-child { border-bottom: none; }
+
+        .wallet-tx-type {
+            color: #aaa;
+        }
+
+        .wallet-tx-link {
+            color: #667eea;
+            text-decoration: none;
+        }
+
+        .wallet-tx-link:hover { text-decoration: underline; }
+
+        .wallet-refresh {
+            width: 100%;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            color: #888;
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-top: 15px;
+        }
+
+        .wallet-refresh:hover {
+            background: rgba(255, 255, 255, 0.1);
+            color: #fff;
+        }
+
+        .wallet-logout {
+            width: 100%;
+            padding: 10px;
+            background: rgba(220, 53, 69, 0.15);
+            border: 1px solid rgba(220, 53, 69, 0.3);
+            border-radius: 8px;
+            color: #dc3545;
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-top: 8px;
+        }
+
+        .wallet-logout:hover {
+            background: rgba(220, 53, 69, 0.3);
+            color: #ff6b6b;
+        }
+
+        /* Wallet Toggle Button (shown after login) */
+        .wallet-toggle {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.8) 0%, rgba(118, 75, 162, 0.8) 100%);
+            border: none;
+            border-radius: 50%;
+            color: #fff;
+            font-size: 1.2rem;
+            cursor: pointer;
+            z-index: 1001;
+            display: none;
+            box-shadow: 0 4px 20px rgba(102, 126, 234, 0.4);
+            transition: all 0.3s;
+        }
+
+        .wallet-toggle:hover {
+            transform: scale(1.1);
+            box-shadow: 0 6px 30px rgba(102, 126, 234, 0.6);
+        }
+
+        .wallet-toggle.visible { display: flex; align-items: center; justify-content: center; }
+
+        @media (max-width: 768px) {
+            .navbar { padding: 15px 20px; }
+            .nav-brand { font-size: 1rem; }
+            .title { font-size: 1.8rem; }
+            .logo-container { width: 140px; height: 140px; }
+            .x-symbol { font-size: 50px; }
+            .hive-container { height: 150px; }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-brand">Post Fiat</div>
+        <div class="nav-links" id="nav-links">
+            <a href="/drive/" class="nav-link">Drive</a>
+            <button id="login-btn" class="login-btn">Connect Wallet</button>
+        </div>
+    </nav>
+
+    <section class="hero">
+        <div class="logo-container" id="logo" title="Click to connect wallet">
+            <!-- Concentric orbit rings -->
+            <div class="orbit-rings">
+                <div class="orbit-ring"></div>
+                <div class="orbit-ring"></div>
+                <div class="orbit-ring"></div>
+                <div class="orbit-ring"></div>
+            </div>
+            <!-- Radiating spokes -->
+            <div class="spoke-field" id="spoke-field"></div>
+            <!-- X with bar SVG - hourglass with open top -->
+            <svg class="x-logo-svg" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <!-- Left diagonal: top-left to bottom-right -->
+                <line x1="20" y1="15" x2="80" y2="75" stroke="white" stroke-width="8" stroke-linecap="round"/>
+                <!-- Right diagonal: top-right to bottom-left -->
+                <line x1="80" y1="15" x2="20" y2="75" stroke="white" stroke-width="8" stroke-linecap="round"/>
+                <!-- Bar connecting bottom endpoints of the X -->
+                <line x1="20" y1="75" x2="80" y2="75" stroke="white" stroke-width="8" stroke-linecap="round"/>
+            </svg>
+        </div>
+
+        <h1 class="title">Task Node</h1>
+        <p class="subtitle">
+            Encrypted collaboration powered by the Post Fiat network.
+            Secured by cryptography and decentralized consensus.
+        </p>
+
+        <div class="hive-container">
+            <div class="hive-canvas" id="hive-canvas"></div>
+        </div>
+
+        <div class="apps-section">
+            <div class="apps-title">Create New</div>
+            <div class="apps-grid">
+                <a href="/sheet/" class="app-card"><span class="app-icon">📊</span><span class="app-name">Spreadsheet</span></a>
+                <a href="/doc/" class="app-card"><span class="app-icon">📄</span><span class="app-name">Document</span></a>
+                <a href="/code/" class="app-card"><span class="app-icon">💻</span><span class="app-name">Code</span></a>
+                <a href="/pad/" class="app-card"><span class="app-icon">📝</span><span class="app-name">Rich Text</span></a>
+                <a href="/kanban/" class="app-card"><span class="app-icon">📋</span><span class="app-name">Kanban</span></a>
+                <a href="/form/" class="app-card"><span class="app-icon">📮</span><span class="app-name">Form</span></a>
+                <a href="/slide/" class="app-card"><span class="app-icon">🎬</span><span class="app-name">Slides</span></a>
+                <a href="/diagram/" class="app-card"><span class="app-icon">🔀</span><span class="app-name">Diagram</span></a>
+            </div>
+        </div>
+
+        <a href="/drive/" class="drive-btn">
+            <span>⬡</span> Open Drive
+        </a>
+    </section>
+
+    <div id="status-log"></div>
+
+    <!-- Wallet Toggle Button -->
+    <button class="wallet-toggle" id="wallet-toggle" title="Open Wallet">⬡</button>
+
+    <!-- Wallet Panel -->
+    <div class="wallet-panel" id="wallet-panel">
+        <div class="wallet-header">
+            <span class="wallet-title">PFTL WALLET</span>
+            <button class="wallet-close" id="wallet-close">&times;</button>
+        </div>
+
+        <div class="wallet-section">
+            <div class="wallet-label">Address</div>
+            <div class="wallet-address" id="wallet-address">Not connected</div>
+        </div>
+
+        <div class="wallet-section">
+            <div class="wallet-label">Balance</div>
+            <div class="wallet-balance">
+                <span id="wallet-balance-value">--</span>
+                <span class="wallet-balance-unit">PFT</span>
+            </div>
+        </div>
+
+        <div class="wallet-section">
+            <div class="wallet-label">Recent Transactions</div>
+            <ul class="wallet-tx-list" id="wallet-tx-list">
+                <li class="wallet-tx-item"><span class="wallet-tx-type">No transactions</span></li>
+            </ul>
+        </div>
+
+        <button class="wallet-refresh" id="wallet-refresh">↻ Refresh</button>
+        <button class="wallet-logout" id="wallet-logout">Log Out</button>
+    </div>
+
+    <script>
+        // Constants
+        const SNAP_ID = "npm:@postfiat/pftl-snap";
+        const SNAP_VERSION = "1.1.5";
+        const LOGIN_MESSAGE = "Login to CryptPad origin: https://cryptpad.org";
+
+        const btn = document.getElementById('login-btn');
+        const logo = document.getElementById('logo');
+        const navLinks = document.getElementById('nav-links');
+        const statusLog = document.getElementById('status-log');
+
+        function log(msg, type = 'info') {
+            statusLog.style.display = 'block';
+            const entry = document.createElement('div');
+            entry.className = 'log-entry log-' + type;
+            entry.textContent = msg;
+            statusLog.appendChild(entry);
+            statusLog.scrollTop = statusLog.scrollHeight;
+            console.log('[PFTL]', msg);
+        }
+
+        function stringToHex(str) {
+            return Array.from(str).map(c => c.charCodeAt(0).toString(16).padStart(2, '0')).join('').toUpperCase();
+        }
+
+        function checkLoggedIn() {
+            const username = localStorage.getItem('User_name');
+            if (username) {
+                navLinks.innerHTML = `
+                    <a href="/drive/" class="nav-link">Drive</a>
+                    <div class="user-info">
+                        <div class="avatar">${username.charAt(0).toUpperCase()}</div>
+                        <span>${username.substring(0, 12)}...</span>
+                    </div>
+                `;
+                return true;
+            }
+            return false;
+        }
+
+        async function connectWallet() {
+            btn.disabled = true;
+            statusLog.innerHTML = '';
+
+            try {
+                if (!window.ethereum || !window.ethereum.isMetaMask) {
+                    throw new Error('MetaMask not detected');
+                }
+                log('MetaMask detected', 'success');
+
+                btn.textContent = 'Checking...';
+                const snaps = await window.ethereum.request({ method: 'wallet_getSnaps' });
+
+                if (!snaps[SNAP_ID]) {
+                    btn.textContent = 'Installing...';
+                    log('Installing PFTL Snap...');
+                    await window.ethereum.request({
+                        method: 'wallet_requestSnaps',
+                        params: { [SNAP_ID]: { version: SNAP_VERSION } }
+                    });
+                    log('Snap installed', 'success');
+                }
+
+                btn.textContent = 'Getting Account...';
+                const accountResp = await window.ethereum.request({
+                    method: 'wallet_invokeSnap',
+                    params: { snapId: SNAP_ID, request: { method: 'xrpl_getAccount' } }
+                });
+                const address = accountResp.account || accountResp;
+                log('Address: ' + address, 'success');
+
+                btn.textContent = 'Sign in MetaMask...';
+                log('Requesting signature...');
+
+                const signResp = await Promise.race([
+                    window.ethereum.request({
+                        method: 'wallet_invokeSnap',
+                        params: {
+                            snapId: SNAP_ID,
+                            request: { method: 'xrpl_signMessage', params: { message: stringToHex(LOGIN_MESSAGE) } }
+                        }
+                    }),
+                    new Promise((_, reject) => setTimeout(() => reject(new Error('Timeout')), 60000))
+                ]);
+
+                if (!signResp?.signature) throw new Error('No signature');
+                log('Signature received', 'success');
+
+                btn.textContent = 'Logging in...';
+                log('Loading login module...');
+
+                // Load RequireJS and login
+                const script = document.createElement('script');
+                script.src = '/components/requirejs/require.js';
+                script.onload = () => {
+                    require.config({
+                        baseUrl: '/',
+                        waitSeconds: 60,
+                        paths: {
+                            'jquery': '/components/jquery/dist/jquery.min',
+                            'json.sortify': '/components/json.sortify/dist/JSON.sortify',
+                            'chainpad-listmap': '/components/chainpad-listmap/chainpad-listmap',
+                            'chainpad-netflux': '/components/chainpad-netflux/chainpad-netflux',
+                            'netflux-client': '/components/netflux-websocket/netflux-client',
+                            'text': '/components/requirejs-plugins/lib/text',
+                            'json': '/components/requirejs-plugins/src/json',
+                            'optional': '/lib/optional/optional'
+                        },
+                        map: { '*': { 'css': '/components/require-css/css.js', 'less': '/common/RequireLess.js' } }
+                    });
+
+                    require(['/customize/login.js'], function(Login) {
+                        log('Authenticating...', 'success');
+
+                        // Store address for wallet panel
+                        showWalletToggle(address);
+
+                        Login.loginOrRegisterUI({
+                            uname: address,
+                            passwd: 'xrpl_placeholder',
+                            walletAuth: {
+                                address: address,
+                                signature: signResp.signature,
+                                auth: { type: 'xrpl', data: { type: 'xrpl', address: address, signature: signResp.signature } }
+                            }
+                        });
+                    }, function(err) {
+                        log('Module error: ' + err, 'error');
+                        btn.textContent = 'Error';
+                        btn.className = 'login-btn error';
+                        btn.disabled = false;
+                    });
+                };
+                document.head.appendChild(script);
+
+            } catch (err) {
+                log('Error: ' + err.message, 'error');
+                btn.textContent = 'Try Again';
+                btn.className = 'login-btn error';
+                btn.disabled = false;
+            }
+        }
+
+        // Wallet panel elements
+        const walletToggle = document.getElementById('wallet-toggle');
+        const walletPanel = document.getElementById('wallet-panel');
+        const walletClose = document.getElementById('wallet-close');
+        const walletRefresh = document.getElementById('wallet-refresh');
+
+        // Wallet state
+        let walletAddress = null;
+
+        // Wallet panel functions
+        function openWalletPanel() {
+            walletPanel.classList.add('open');
+            walletToggle.style.display = 'none';
+            if (walletAddress) {
+                fetchWalletData(walletAddress);
+            }
+        }
+
+        function closeWalletPanel() {
+            walletPanel.classList.remove('open');
+            if (walletAddress) {
+                walletToggle.classList.add('visible');
+            }
+        }
+
+        async function fetchWalletData(account) {
+            const RPC_URL = "/api/pft-proxy";
+            const balanceEl = document.getElementById('wallet-balance-value');
+            const addressEl = document.getElementById('wallet-address');
+            const txListEl = document.getElementById('wallet-tx-list');
+
+            addressEl.textContent = account;
+
+            try {
+                // Fetch account info
+                const infoRes = await fetch(RPC_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        method: "account_info",
+                        params: [{ account: account, ledger_index: "validated" }]
+                    })
+                }).then(r => r.json());
+
+                if (infoRes.result && infoRes.result.account_data) {
+                    const data = infoRes.result.account_data;
+                    const pft = parseInt(data.Balance) / 1000000;
+                    balanceEl.textContent = pft.toFixed(2);
+                } else {
+                    balanceEl.textContent = '0.00';
+                }
+
+                // Fetch recent transactions
+                const txRes = await fetch(RPC_URL, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        method: "account_tx",
+                        params: [{ account: account, limit: 5 }]
+                    })
+                }).then(r => r.json());
+
+                txListEl.innerHTML = '';
+                if (txRes.result && txRes.result.transactions && txRes.result.transactions.length > 0) {
+                    txRes.result.transactions.forEach(item => {
+                        const tx = item.tx;
+                        const li = document.createElement('li');
+                        li.className = 'wallet-tx-item';
+                        li.innerHTML = `
+                            <span class="wallet-tx-type">${tx.TransactionType}</span>
+                            <a href="https://explorer.testnet.postfiat.org/transactions/${tx.hash}/simple" target="_blank" class="wallet-tx-link">View →</a>
+                        `;
+                        txListEl.appendChild(li);
+                    });
+                } else {
+                    txListEl.innerHTML = '<li class="wallet-tx-item"><span class="wallet-tx-type">No transactions</span></li>';
+                }
+            } catch (e) {
+                console.error('Wallet data fetch error:', e);
+                balanceEl.textContent = '--';
+                txListEl.innerHTML = '<li class="wallet-tx-item"><span class="wallet-tx-type" style="color:#dc3545;">Network error</span></li>';
+            }
+        }
+
+        // Show wallet toggle button after successful login
+        function showWalletToggle(address) {
+            walletAddress = address;
+            walletToggle.classList.add('visible');
+            document.getElementById('wallet-address').textContent = address;
+        }
+
+        // Logout function
+        function logout() {
+            // Clear all CryptPad localStorage keys
+            const keysToRemove = [];
+            for (let i = 0; i < localStorage.length; i++) {
+                const key = localStorage.key(i);
+                if (key && (key.startsWith('User_') || key.startsWith('CRYPTPAD_') || key.startsWith('cryptpad'))) {
+                    keysToRemove.push(key);
+                }
+            }
+            keysToRemove.forEach(key => localStorage.removeItem(key));
+
+            // Also clear common auth keys
+            localStorage.removeItem('loginToken');
+            localStorage.removeItem('blockHash');
+
+            // Clear session storage too
+            sessionStorage.clear();
+
+            // Reset UI state
+            walletAddress = null;
+            walletToggle.classList.remove('visible');
+            walletPanel.classList.remove('open');
+
+            // Reload the page to reset everything
+            window.location.reload();
+        }
+
+        // Event listeners
+        btn.addEventListener('click', connectWallet);
+        logo.addEventListener('click', function() {
+            if (!checkLoggedIn()) connectWallet();
+        });
+
+        walletToggle.addEventListener('click', openWalletPanel);
+        walletClose.addEventListener('click', closeWalletPanel);
+        walletRefresh.addEventListener('click', () => {
+            if (walletAddress) fetchWalletData(walletAddress);
+        });
+        document.getElementById('wallet-logout').addEventListener('click', logout);
+
+        // Check if already logged in
+        if (checkLoggedIn()) {
+            // Try to restore wallet address from localStorage
+            const storedUsername = localStorage.getItem('User_name');
+            if (storedUsername && storedUsername.startsWith('r')) {
+                // XRPL addresses start with 'r'
+                showWalletToggle(storedUsername);
+            }
+        }
+
+        // Generate radiating spokes for logo
+        (function() {
+            const spokeField = document.getElementById('spoke-field');
+            const SPOKES = 72;
+            for (let i = 0; i < SPOKES; i++) {
+                const spoke = document.createElement('span');
+                spoke.className = 'spoke';
+                const angle = (360 / SPOKES) * i;
+                const length = 80 + Math.random() * 60; // 80-140px
+                const speed = 4 + Math.random() * 4; // 4-8s animation
+                const delay = Math.random() * speed;
+                const opacity = 0.15 + Math.random() * 0.35; // varying opacity
+                spoke.style.height = length + 'px';
+                spoke.style.transform = `translateX(-50%) rotate(${angle}deg)`;
+                spoke.style.opacity = opacity;
+                spoke.style.animation = `spokePulse ${speed}s ease-in-out ${delay}s infinite`;
+                spokeField.appendChild(spoke);
+            }
+        })();
+
+        // Generate hive mind visualization
+        (function() {
+            const canvas = document.getElementById('hive-canvas');
+            const nodes = [];
+            for (let i = 0; i < 12; i++) {
+                const node = document.createElement('div');
+                node.className = 'node';
+                node.style.left = (10 + Math.random() * 80) + '%';
+                node.style.top = (10 + Math.random() * 80) + '%';
+                node.style.animationDelay = (Math.random() * 2) + 's';
+                canvas.appendChild(node);
+                nodes.push({ el: node, x: parseFloat(node.style.left), y: parseFloat(node.style.top) });
+            }
+            for (let i = 0; i < nodes.length; i++) {
+                for (let j = i + 1; j < nodes.length; j++) {
+                    const dx = nodes[j].x - nodes[i].x, dy = nodes[j].y - nodes[i].y;
+                    const dist = Math.sqrt(dx * dx + dy * dy);
+                    if (dist < 40) {
+                        const conn = document.createElement('div');
+                        conn.className = 'connection';
+                        conn.style.left = nodes[i].x + '%';
+                        conn.style.top = nodes[i].y + '%';
+                        conn.style.width = dist + '%';
+                        conn.style.transform = `rotate(${Math.atan2(dy, dx)}rad)`;
+                        conn.style.animationDelay = (Math.random() * 3) + 's';
+                        canvas.appendChild(conn);
+                    }
+                }
+            }
+        })();
+    </script>
+</body>
+</html>

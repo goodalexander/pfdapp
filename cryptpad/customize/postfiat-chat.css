@@ -1,0 +1,271 @@
+/* Post Fiat Task Node - Chat Panel Styling
+ * Dark theme styling for chat drawer
+ */
+
+:root {
+    --pf-chat-bg: #1a1a1a;
+    --pf-chat-surface: #252525;
+    --pf-chat-border: #2a2a2a;
+    --pf-chat-text: #fff;
+    --pf-chat-text-secondary: #aaa;
+    --pf-chat-text-muted: #666;
+    --pf-chat-accent: #667eea;
+}
+
+/* =============================================
+   HIDE USERLIST TAB (Merge into chat)
+   ============================================= */
+
+#cp-toolbar-userlist-drawer-open {
+    display: none !important;
+}
+
+.cp-toolbar-userlist-drawer {
+    display: none !important;
+}
+
+/* =============================================
+   CHAT DRAWER CONTAINER
+   ============================================= */
+
+.cp-toolbar-chat-drawer {
+    background: var(--pf-chat-bg) !important;
+    border-left: 1px solid var(--pf-chat-border) !important;
+}
+
+.cp-toolbar-chat-drawer * {
+    box-sizing: border-box;
+}
+
+/* =============================================
+   CHAT HEADER
+   ============================================= */
+
+.cp-app-contacts-header {
+    background: #111 !important;
+    border-bottom: 1px solid var(--pf-chat-border) !important;
+    padding: 12px 16px !important;
+    color: var(--pf-chat-text) !important;
+}
+
+.cp-app-contacts-header h2,
+.cp-app-contacts-header .cp-app-contacts-header-title {
+    color: var(--pf-chat-text) !important;
+    font-size: 14px !important;
+    font-weight: 600 !important;
+    margin: 0 !important;
+}
+
+/* =============================================
+   MESSAGES CONTAINER
+   ============================================= */
+
+#cp-app-contacts-messaging {
+    background: var(--pf-chat-bg) !important;
+    display: flex !important;
+    flex-direction: column !important;
+    height: 100% !important;
+}
+
+.cp-app-contacts-chat {
+    background: var(--pf-chat-bg) !important;
+    flex: 1 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    min-height: 0 !important;
+}
+
+.cp-app-contacts-messages {
+    background: var(--pf-chat-bg) !important;
+    flex: 1 !important;
+    overflow-y: auto !important;
+    padding: 16px !important;
+}
+
+/* =============================================
+   INDIVIDUAL MESSAGES
+   ============================================= */
+
+.cp-app-contacts-message {
+    margin-bottom: 12px !important;
+    display: flex !important;
+    flex-direction: column !important;
+}
+
+/* Sender info row */
+.cp-app-contacts-sender {
+    display: flex !important;
+    align-items: center !important;
+    gap: 8px !important;
+    margin-bottom: 4px !important;
+    padding: 0 !important;
+    background: transparent !important;
+    color: var(--pf-chat-text-secondary) !important;
+    font-size: 12px !important;
+    font-weight: 500 !important;
+}
+
+/* Message content bubble */
+.cp-app-contacts-message .cp-app-contacts-content {
+    background: var(--pf-chat-surface) !important;
+    color: var(--pf-chat-text) !important;
+    padding: 10px 14px !important;
+    border-radius: 12px !important;
+    border-top-left-radius: 4px !important;
+    font-size: 14px !important;
+    line-height: 1.5 !important;
+    max-width: 85% !important;
+    word-wrap: break-word !important;
+}
+
+/* Timestamp */
+.cp-app-contacts-time {
+    color: var(--pf-chat-text-muted) !important;
+    font-size: 11px !important;
+    background: transparent !important;
+    padding: 0 !important;
+    margin-left: auto !important;
+}
+
+/* =============================================
+   MESSAGE INPUT AREA
+   ============================================= */
+
+.cp-app-contacts-input {
+    background: #111 !important;
+    border-top: 1px solid var(--pf-chat-border) !important;
+    padding: 12px 16px !important;
+    display: flex !important;
+    align-items: flex-end !important;
+    gap: 10px !important;
+}
+
+.cp-app-contacts-input textarea {
+    flex: 1 !important;
+    background: var(--pf-chat-surface) !important;
+    border: 1px solid var(--pf-chat-border) !important;
+    border-radius: 20px !important;
+    padding: 10px 16px !important;
+    color: var(--pf-chat-text) !important;
+    font-size: 14px !important;
+    font-family: inherit !important;
+    resize: none !important;
+    min-height: 40px !important;
+    max-height: 120px !important;
+    line-height: 1.4 !important;
+    outline: none !important;
+}
+
+.cp-app-contacts-input textarea::placeholder {
+    color: var(--pf-chat-text-muted) !important;
+}
+
+.cp-app-contacts-input textarea:focus {
+    border-color: var(--pf-chat-accent) !important;
+}
+
+/* Send button */
+.cp-app-contacts-input button {
+    width: 40px !important;
+    height: 40px !important;
+    min-width: 40px !important;
+    border-radius: 50% !important;
+    background: var(--pf-chat-accent) !important;
+    border: none !important;
+    color: #fff !important;
+    cursor: pointer !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    transition: background 0.15s, transform 0.15s !important;
+    flex-shrink: 0 !important;
+}
+
+.cp-app-contacts-input button:hover {
+    background: #5a6fd6 !important;
+    transform: scale(1.05) !important;
+}
+
+.cp-app-contacts-input button:active {
+    transform: scale(0.95) !important;
+}
+
+/* =============================================
+   CHAT TOGGLE BUTTON IN TOOLBAR
+   ============================================= */
+
+#cp-toolbar-chat-drawer-open button {
+    background: transparent !important;
+    border: 1px solid var(--pf-chat-border) !important;
+    color: var(--pf-chat-text-secondary) !important;
+    border-radius: 6px !important;
+    transition: all 0.15s !important;
+}
+
+#cp-toolbar-chat-drawer-open button:hover {
+    background: var(--pf-chat-surface) !important;
+    color: var(--pf-chat-text) !important;
+}
+
+#cp-toolbar-chat-drawer-open.cp-toolbar-button-active button {
+    background: var(--pf-chat-accent) !important;
+    border-color: var(--pf-chat-accent) !important;
+    color: #fff !important;
+}
+
+/* Notification badge */
+.cp-toolbar-notification {
+    background: #ef4444 !important;
+    color: #fff !important;
+    font-size: 10px !important;
+    font-weight: 600 !important;
+    border-radius: 10px !important;
+    min-width: 18px !important;
+    height: 18px !important;
+    padding: 0 5px !important;
+}
+
+/* =============================================
+   HIDE COMMENTS (Pad-only, not needed)
+   ============================================= */
+
+.cp-app-pad-comments {
+    display: none !important;
+}
+
+/* =============================================
+   SCROLLBAR
+   ============================================= */
+
+.cp-app-contacts-messages::-webkit-scrollbar {
+    width: 6px;
+}
+
+.cp-app-contacts-messages::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.cp-app-contacts-messages::-webkit-scrollbar-thumb {
+    background: var(--pf-chat-border);
+    border-radius: 3px;
+}
+
+.cp-app-contacts-messages::-webkit-scrollbar-thumb:hover {
+    background: #444;
+}
+
+/* =============================================
+   EMPTY STATE / INFO
+   ============================================= */
+
+.cp-app-contacts-info {
+    color: var(--pf-chat-text-muted) !important;
+    background: transparent !important;
+    text-align: center !important;
+    padding: 20px !important;
+}
+
+/* Hide friend list in drawer mode */
+#cp-app-contacts-friendlist {
+    display: none !important;
+}
